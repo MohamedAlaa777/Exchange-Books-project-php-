@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Remove Book</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary-bg: #FCF6E8;
+      --header-bg: #444B4D;
+      --accent: #FF9832;
+      --text: #2C2C2C;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--primary-bg);
+      color: var(--text);
+      max-width: 400px;
+      margin: 60px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    header {
+      background: var(--header-bg);
+      color: white;
+      padding: 14px;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 1.5rem;
+      margin-bottom: 40px;
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 14px 8px;
+      transition: background 0.2s ease;
+    }
+    button:hover {
+      background: #e07e1e;
+    }
+    .cancel-btn {
+      background: #777;
+    }
+    .cancel-btn:hover {
+      background: #555;
+    }
+    p {
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>Remove Book</header>
+  <p>Are you sure you want to remove this book from your listings?</p>
+  <form action="process_remove_book.php" method="POST" style="margin-top: 30px;">
+    <input type="hidden" name="book_id" value="<!-- Book ID here -->" />
+    <button type="submit">Yes, Remove</button>
+    <button type="button" class="cancel-btn" onclick="window.history.back();">Cancel</button>
+  </form>
+</body>
+</html>

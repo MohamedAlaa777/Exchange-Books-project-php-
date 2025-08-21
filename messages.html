@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Messages</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root {
+            --primary-bg: #FCF6E8;
+            --header-bg: #444B4D;
+            --accent: #FF9832;
+            --text: #2C2C2C;
+            --card-bg: #FFF;
+            --link-color: #FF9832;
+            --msg-bg-sent: #FF9832;
+            --msg-bg-recv: #E6E6E6;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 30px 15px;
+        }
+
+        header {
+            background: var(--header-bg);
+            color: #fff;
+            padding: 14px 5vw;
+            font-style: italic;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .messages-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 14px rgba(44, 44, 44, 0.12);
+            padding: 20px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .messages-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 10px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin: 8px 0;
+            max-width: 75%;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            line-height: 1.3;
+            word-wrap: break-word;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .sent {
+            background: var(--msg-bg-sent);
+            color: #fff;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .received {
+            background: var(--msg-bg-recv);
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 1px solid #ddd;
+            resize: none;
+            height: 50px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        button.send-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 0 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button.send-btn:hover {
+            background: #e07e1e;
+        }
+    </style>
+</head>
+
+<body>
+    <header>BookExchange - Messages</header>
+    <div class="messages-container">
+        <div class="messages-list" id="messagesList"></div>
+        <form id="messageForm" class="input-area">
+            <textarea id="msgInput" placeholder="Type your message..." required></textarea>
+            <button type="submit" class="send-btn">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const exchangeId = 1;   // TODO: get from URL or PHP
+        const receiverId = 2;   // TODO: real receiver
+        const currentUserId = 1; // TODO: real session user
+
+        async function fetchMessages() {
+            const res = await fetch(`fetch_messages.php?exchange_id=${exchangeId}`);
+            const msgs = await res.json();
+            const msgList = document.getElementById('messagesList');
+            msgList.innerHTML = "";
+            msgs.forEach(m => {
+                const div = document.createElement('div');
+                div.classList.add('message');
+                div.classList.add(m.sender_id == currentUserId ? 'sent' : 'received');
+                div.textContent = m.message_text;  // previously m.body
+                msgList.appendChild(div);
+            });
+            msgList.scrollTop = msgList.scrollHeight;
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('msgInput');
+            if (input.value.trim() === '') return;
+
+            await fetch("send_message.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    exchange_id: exchangeId,
+                    receiver_id: receiverId,
+                    body: input.value.trim()
+                })
+            });
+
+            input.value = '';
+            fetchMessages();
+        }
+
+        document.getElementById('messageForm').addEventListener('submit', sendMessage);
+
+        fetchMessages();
+        setInterval(fetchMessages, 3000);
+    </script>
+</body>
+
+</html>
